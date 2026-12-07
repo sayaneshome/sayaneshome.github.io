@@ -215,12 +215,12 @@ footer{padding:30px 0;border-top:1px solid var(--line);font-family:var(--mono);f
   <p class="lead">Public repositories grouped by theme so it's clear what I build: <b>AI evaluation &amp; RL environments for biomedical data</b>, <b>machine learning &amp; AI</b>, <b>computer vision &amp; medical imaging</b>, <b>single-cell &amp; multi-omics pipelines</b>, <b>computational biophysics</b>, and the <b>analysis code behind my publications</b> — plus a side project. Every card links to the repo and expands a real code excerpt.</p>
   
   <details class="pgroup" open>
-    <summary class="gsub"><span class="chev" aria-hidden="true">›</span><span class="glabel">AI Evaluation &amp; RL Environments</span><span class="gcount mono">01 project</span><span class="gline"></span></summary>
+    <summary class="gsub"><span class="chev" aria-hidden="true">›</span><span class="glabel">AI Evaluation &amp; RL Environments</span><span class="gcount mono">02 projects</span><span class="gline"></span></summary>
     <div class="grid">
       <article class="card cat-ml">
-        <div class="thumb">
+        <a class="thumb" href="https://github.com/sayaneshome/bio-rl-environments" target="_blank" rel="noopener">
           <img src="assets/img/projects/bio-rl-environments.svg" alt="Bio RL Environments thumbnail" loading="lazy">
-        </div>
+        </a>
         <div class="body">
           <span class="tag">RL / EVALS</span>
           <h3>Bio RL Environments — 7 training environments on open <p>Reinforcement-learning environments for the data work that comes before biomedical analysis, built on five open datasets: dbGaP phenotype harmonization across 29 cohorts (graded against TOPMed curators&#x27; own code), OHDSI phenotype concept sets with an offline OMOP vocabulary browser, ClinVar variant reclassification after the models&#x27; training cutoff, CDISC ADaM derivation from SDTM, and three GTEx RNA-seq QC generators with planted ground truth. 2,555 base episodes and ~12,700 variants that scramble IDs and hide hints, each with an automatic 0–1 reward and a held-out test split. In blind runs, harmonization and concept sets stay hard even for Claude Opus 5.5 (0.72–0.74), the range where RL learns most, while CDISC derivation is solved (0.99) even when memorization is ruled out.</p> with planted ground truth.</p>
@@ -251,6 +251,42 @@ footer{padding:30px 0;border-top:1px solid var(--line);font-family:var(--mono);f
     ks = set(k[&quot;modifier&quot;]) | set(k[&quot;selector&quot;])
     ps = got[&quot;modifier&quot;] | got[&quot;selector&quot;]</code></pre>
       </details>
+          <a class="ghlink mono" href="https://github.com/sayaneshome/bio-rl-environments" target="_blank" rel="noopener">github.com/sayaneshome/bio-rl-environments &nbsp;↗</a>
+        </div>
+      </article>
+      <article class="card cat-ml">
+        <a class="thumb" href="https://github.com/sayaneshome/genomics-variant-evals" target="_blank" rel="noopener">
+          <img src="assets/img/projects/genomics-variant-evals.svg" alt="Genomics Variant Evals thumbnail" loading="lazy">
+        </a>
+        <div class="body">
+          <span class="tag">GENOMICS / EVALS</span>
+          <h3>Genomics Variant Evals — zero-shot cis-regulatory variant effects</h3>
+          <p>Two benchmarks of whether models can predict what a single-nucleotide change does to a human regulatory element, with no training on these variants. Part I asks for the direction of chromatin-accessibility change at 600 caQTLs (pooled ATAC-seq across 10 populations); Part II asks for the magnitude of effect for 600 MPRA-measured variants in 23 regulatory elements, half chosen so conservation disagrees with the measurement. Supervised sequence models lead on direction (ChromBPNet AUROC 0.878, Borzoi 0.852, Enformer 0.819), while general-purpose LLMs sit near the motif control (0.53–0.62); on magnitude no model reliably beats conservation where conservation is right, and nothing works well where it is wrong.</p>
+          <div class="chiprow"><span class="chip">caQTL · ATAC-seq</span><span class="chip">MPRA · MaveDB</span><span class="chip">ChromBPNet · Borzoi · Enformer</span><span class="chip">Evo 2</span><span class="chip">LLM evaluation</span></div>
+      <details class="code">
+        <summary><span class="mono">&lt;/&gt; view code</span><span class="mono path">code/eval_harness.py</span></summary>
+        <pre class="hl" data-lang="python"><code>def auroc_ci(labels, scores, B=2000, seed=0):
+    &quot;&quot;&quot;AUROC with a Mann-Whitney p-value and a bootstrap CI. labels in {0,1}.&quot;&quot;&quot;
+    y = np.asarray(labels, float); s = np.asarray(scores, float)
+    ok = np.isfinite(y) &amp; np.isfinite(s)
+    y, s = y[ok], s[ok]
+    n = len(y)
+
+    def _auc(yy, ss):
+        pos, neg = ss[yy == 1], ss[yy == 0]
+        if len(pos) == 0 or len(neg) == 0:
+            return None
+        return float(stats.mannwhitneyu(pos, neg, alternative=&quot;two-sided&quot;).statistic / (len(pos) * len(neg)))
+
+    val = _auc(y, s)
+    if val is None or n &lt; 8:
+        return {&quot;metric&quot;: &quot;auroc&quot;, &quot;n&quot;: n, &quot;value&quot;: val, &quot;ci&quot;: [None, None], &quot;p&quot;: None}
+    p = float(stats.mannwhitneyu(s[y == 1], s[y == 0], alternative=&quot;two-sided&quot;).pvalue)
+    rng = np.random.default_rng(seed)
+    lo, hi = _boot(lambda i: _auc(y[i], s[i]), n, rng, B)
+    return {&quot;metric&quot;: &quot;auroc&quot;, &quot;n&quot;: n, &quot;value&quot;: val, &quot;ci&quot;: [lo, hi], &quot;p&quot;: p}</code></pre>
+      </details>
+          <a class="ghlink mono" href="https://github.com/sayaneshome/genomics-variant-evals" target="_blank" rel="noopener">github.com/sayaneshome/genomics-variant-evals &nbsp;↗</a>
         </div>
       </article>
     </div>
